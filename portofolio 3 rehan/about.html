@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>About | Raihan Syahputra</title>
+<style>
+:root{
+  --bg:#0b0b0b; --txt:#e5ffe5;
+  --neon:#00ff88; --neon-dim:#00c86b; --line:#122018; --muted:#9fe6c1;
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;scroll-behavior:smooth;cursor:none;}
+a{color:var(--neon);text-decoration:none;transition:.3s;}
+a:hover{color:var(--neon-dim);}
+header{position:sticky;top:0;z-index:5;backdrop-filter: blur(8px);background: linear-gradient(180deg, rgba(0,0,0,.7), rgba(0,0,0,0));border-bottom:1px solid #0e1a13;}
+.nav{max-width:1100px;margin:auto;display:flex;justify-content:space-between;align-items:center;padding:14px 20px;}
+.brand{display:flex;align-items:center;}
+.badge{width:10px;height:10px;border-radius:999px;background:var(--neon);box-shadow:0 0 12px var(--neon);}
+.menu{display:flex;gap:18px;flex-wrap:wrap;}
+.menu a{padding:8px 10px;border-radius:10px;border:1px solid transparent;}
+.menu a:hover{border-color:var(--neon);box-shadow:0 0 14px rgba(0,255,136,.2);}
+.menu a.active{border-color:var(--neon);box-shadow:0 0 20px rgba(0,255,136,.4);}
+.hero{position:relative;overflow:hidden;border-bottom:1px solid var(--line);}
+canvas#bg-canvas{position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:0;}
+canvas#particle-canvas{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:1;}
+.hero-inner {
+  position: relative;
+  z-index: 2;
+  max-width: 1100px;
+  margin: auto;
+  display: grid;
+  grid-template-columns: 1fr 1fr; /* dua kolom di layar besar */
+  gap: 36px;
+  align-items: center;
+  padding: 72px 20px 56px;
+}
+h1{margin:8px 0 12px;font-size:44px;line-height:1.1;}
+.neon{color:var(--neon);text-shadow:0 0 18px rgba(0,255,136,.35);}
+.lead{margin-top:16px;color:#ffffff;max-width:60ch;text-align:left;}
+.profile-pic{
+  width:250px;height:250px;border-radius:50%;
+  border:3px solid var(--neon);
+  box-shadow:0 0 30px rgba(0,255,136,.6);
+  object-fit:cover;
+  margin:auto;
+  display:block;
+  transition:0.3s transform;
+}
+.profile-pic:hover{transform:scale(1.05);}
+
+/* RESPONSIVE: layar kecil */
+@media(max-width:960px){
+  .hero-inner{
+    display:flex;
+    flex-direction:column;
+    text-align:center;
+  }
+  .hero-inner > div{
+    width:100%;
+  }
+  .profile-pic{
+    margin-bottom:24px;
+  }
+  .lead{
+    max-width:100%;
+  }
+}
+
+.cursor{position:fixed;top:0;left:0;width:20px;height:20px;border-radius:50%;background:rgba(0,255,136,0.7);box-shadow:0 0 8px rgba(0,255,136,.7),0 0 16px rgba(0,255,136,.5),0 0 24px rgba(0,255,136,.3);pointer-events:none;transform:translate(-50%,-50%);transition:width .15s,height .15s,transform .15s;z-index:9999;}
+a:hover ~ .cursor,.btn:hover ~ .cursor{width:35px;height:35px;}
+</style>
+</head>
+<body>
+
+<header>
+<nav class="nav">
+  <div class="brand"><span class="badge"></span></div>
+  <div class="menu">
+    <a href="index.html">Home</a>
+    <a href="skill.html">Skills</a>
+    <a href="creation.html">Creation</a>
+    <a href="contact.html">Contact</a>
+  </div>
+</nav>
+</header>
+
+<main class="hero">
+  <canvas id="bg-canvas"></canvas>
+  <canvas id="particle-canvas"></canvas>
+  <div class="hero-inner">
+    <div>
+      <img src="profile.webp" class="profile-pic" alt="Raihan Syahputra">
+    </div>
+    <div>
+      <h1><span class="neon">About Me</span></h1>
+      <p class="lead">
+        Halo! Saya Raihan Syahputra, siswa kelas XII yang sangat tertarik
+        dengan dunia pemrograman, web development, dan desain antarmuka.
+        Saya senang mengeksplor HTML, CSS, dan JavaScript untuk membuat
+        proyek dengan nuansa hijau–hitam yang futuristik dan modern.
+      </p>
+    </div>
+  </div>
+</main>
+
+<div class="cursor" id="cursor"></div>
+
+<script>
+// Cursor
+const cursor=document.getElementById("cursor");
+document.addEventListener("mousemove",e=>{
+  cursor.style.top=e.clientY+"px";
+  cursor.style.left=e.clientX+"px";
+});
+
+// Particle trail
+const particleCanvas=document.getElementById("particle-canvas");
+const pCtx=particleCanvas.getContext("2d");
+let particles=[];
+function resizeCanvas(){particleCanvas.width=window.innerWidth;particleCanvas.height=window.innerHeight;}
+window.addEventListener("resize",resizeCanvas);
+resizeCanvas();
+document.addEventListener("mousemove",e=>{
+  particles.push({x:e.clientX,y:e.clientY,size:Math.random()*4+2,alpha:1,dx:(Math.random()-0.5)*2,dy:(Math.random()-0.5)*2});
+});
+function animateParticles(){
+  pCtx.clearRect(0,0,particleCanvas.width,particleCanvas.height);
+  for(let i=particles.length-1;i>=0;i--){
+    const p=particles[i];
+    pCtx.fillStyle=`rgba(0,255,136,${p.alpha})`;
+    pCtx.beginPath();
+    pCtx.arc(p.x,p.y,p.size,0,Math.PI*2);
+    pCtx.fill();
+    p.x+=p.dx;p.y+=p.dy;p.alpha-=0.02;
+    if(p.alpha<=0) particles.splice(i,1);
+  }
+  requestAnimationFrame(animateParticles);
+}
+animateParticles();
+
+// Background neon grid
+const canvas=document.getElementById("bg-canvas");
+const ctx=canvas.getContext("2d");
+function resizeGrid(){canvas.width=window.innerWidth;canvas.height=window.innerHeight;}
+window.addEventListener("resize",resizeGrid);
+resizeGrid();
+const gridSpacing=40;
+let offset=0;
+function drawGrid(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  ctx.strokeStyle="rgba(0,255,136,0.15)";
+  ctx.lineWidth=1;
+  for(let x=-gridSpacing+(offset%gridSpacing);x<canvas.width;x+=gridSpacing){
+    ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,canvas.height);ctx.stroke();
+  }
+  for(let y=-gridSpacing+(offset%gridSpacing);y<canvas.height;y+=gridSpacing){
+    ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(canvas.width,y);ctx.stroke();
+  }
+  offset+=0.5;
+  requestAnimationFrame(drawGrid);
+}
+drawGrid();
+</script>
+
+</body>
+</html>
